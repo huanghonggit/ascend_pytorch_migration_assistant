@@ -1,0 +1,91 @@
+# Ascend PyTorch API 迁移规则 - 内存管理
+# 来源：昇腾官方文档 Ascend Extension for PyTorch 7.3.0
+# 更新时间：2026-03-20
+
+rules:
+  - id: "MEMORY_001"
+    name: "torch.cuda.empty_cache() 替换"
+    category: "memory"
+    source_pattern: "torch.cuda.empty_cache()"
+    target_api: "torch.npu.synchronize(); torch.npu.empty_cache()"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "昇腾NPU需要先同步再清空缓存，这是昇腾特有的要求"
+    requires_verification: true
+    verification_checklist:
+      - "确认同步点位置正确"
+      - "检查清空缓存时机是否合适"
+
+  - id: "MEMORY_002"
+    name: "torch.cuda.memory_allocated() 替换"
+    category: "memory"
+    source_pattern: "torch.cuda.memory_allocated"
+    target_api: "torch.npu.memory_allocated"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "完全兼容"
+    requires_verification: false
+
+  - id: "MEMORY_003"
+    name: "torch.cuda.memory_reserved() 替换"
+    category: "memory"
+    source_pattern: "torch.cuda.memory_reserved"
+    target_api: "torch.npu.memory_reserved"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "完全兼容"
+    requires_verification: false
+
+  - id: "MEMORY_004"
+    name: "torch.cuda.FloatTensor 替换"
+    category: "memory"
+    source_pattern: "torch.cuda.FloatTensor"
+    target_api: "torch.npu.FloatTensor"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "完全兼容"
+    requires_verification: false
+
+  - id: "MEMORY_005"
+    name: "torch.cuda.HalfTensor 替换"
+    category: "memory"
+    source_pattern: "torch.cuda.HalfTensor"
+    target_api: "torch.npu.HalfTensor"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "完全兼容"
+    requires_verification: false
+
+  - id: "MEMORY_006"
+    name: "torch.cuda.IntTensor 替换"
+    category: "memory"
+    source_pattern: "torch.cuda.IntTensor"
+    target_api: "torch.npu.IntTensor"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "完全兼容"
+    requires_verification: false

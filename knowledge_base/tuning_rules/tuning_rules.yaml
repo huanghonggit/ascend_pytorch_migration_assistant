@@ -1,0 +1,121 @@
+# 迁移调优规则 - 精度、性能、分布式
+# 来源：昇腾官方文档 Ascend Extension for PyTorch 7.3.0
+# 更新时间：2026-03-24
+
+rules:
+  # ========== 精度调优规则 ==========
+  - id: "TUNE_AMP_001"
+    name: "torch.cuda.amp.autocast 替换为 torch.npu.amp.autocast"
+    category: "precision"
+    source_pattern: "torch.cuda.amp.autocast"
+    target_api: "torch.npu.amp.autocast"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/ptmoddevg/trainingmigrguide/PT_LMTMOG_0002.html"
+      verified_date: "2026-03-24"
+      document_version: "7.3.0"
+    behavioral_notes: "NPU AMP autocast 与 CUDA AMP 功能等价"
+    requires_verification: true
+    verification_checklist:
+      - "确认模型和数据在 NPU 上"
+      - "验证 Loss 在正常范围内"
+      - "对比精度与 FP32 基准"
+
+  - id: "TUNE_AMP_002"
+    name: "torch.cuda.amp.GradScaler 替换为 torch.npu.amp.GradScaler"
+    category: "precision"
+    source_pattern: "torch.cuda.amp.GradScaler"
+    target_api: "torch.npu.amp.GradScaler"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/ptmoddevg/trainingmigrguide/PT_LMTMOG_0002.html"
+      verified_date: "2026-03-24"
+      document_version: "7.3.0"
+    behavioral_notes: "NPU GradScaler 自动管理 Loss Scale"
+    requires_verification: false
+
+  - id: "TUNE_AMP_003"
+    name: "Apex AMP 迁移到原生 NPU AMP"
+    category: "precision"
+    source_pattern: "from apex import amp"
+    target_api: "torch.npu.amp (需要完全重写)"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/ptmoddevg/trainingmigrguide/PT_LMTMOG_0002.html"
+      verified_date: "2026-03-24"
+      document_version: "7.3.0"
+    behavioral_notes: "Apex AMP 不支持 NPU，必须迁移"
+    requires_verification: true
+    verification_checklist:
+      - "确认 apex.amp 调用全部迁移"
+      - "验证 Loss Scale 行为一致"
+      - "对比训练精度"
+
+  # ========== 性能调优规则 ==========
+  - id: "TUNE_PERF_001"
+    name: "启用 torch.compile JIT 编译"
+    category: "performance"
+    source_pattern: "torch.compile"
+    target_api: "torch.compile(model, mode='reduce-overhead', backend='npu')"
+    confidence: "MEDIUM"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/ptmoddevg/trainingmigrguide/PT_LMTMOG_0002.html"
+      verified_date: "2026-03-24"
+      document_version: "7.3.0"
+    behavioral_notes: "torch.compile 可提升 10-40% 性能，但需注意动态 shape 限制"
+    requires_verification: true
+    verification_checklist:
+      - "确认模型无动态 shape"
+      - "验证编译后输出正确"
+      - "检查内存使用情况"
+
+  - id: "TUNE_PERF_002"
+    name: "torch.cuda.synchronize 替换为 torch.npu.synchronize"
+    category: "performance"
+    source_pattern: "torch.cuda.synchronize()"
+    target_api: "torch.npu.synchronize()"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-24"
+      document_version: "7.3.0"
+    behavioral_notes: "移除不必要的同步点可提升性能"
+    requires_verification: false
+
+  # ========== 分布式调优规则 ==========
+  - id: "TUNE_DIST_001"
+    name: "NCCL 后端替换为 HCCL"
+    category: "distributed"
+    source_pattern: "backend='nccl'"
+    target_api: "backend='hccl'"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/ptmoddevg/trainingmigrguide/PT_LMTMOG_0002.html"
+      verified_date: "2026-03-24"
+      document_version: "7.3.0"
+    behavioral_notes: "HCCL 是昇腾 NPU 的集合通信库，与 NCCL 接口兼容"
+    requires_verification: true
+    verification_checklist:
+      - "确认 CANN 版本支持 HCCL"
+      - "验证多卡通信正常"
+      - "测试 AllReduce/AllGather"
+
+  - id: "TUNE_DIST_002"
+    name: "torch.cuda.set_device 替换为 torch.npu.set_device"
+    category: "distributed"
+    source_pattern: "torch.cuda.set_device"
+    target_api: "torch.npu.set_device"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-24"
+      document_version: "7.3.0"
+    behavioral_notes: "完全兼容"
+    requires_verification: false

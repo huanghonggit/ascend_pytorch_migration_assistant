@@ -1,0 +1,53 @@
+# Ascend PyTorch API 迁移规则 - Stream管理
+# 来源：昇腾官方文档 Ascend Extension for PyTorch 7.3.0
+# 更新时间：2026-03-20
+
+rules:
+  - id: "STREAM_001"
+    name: "torch.cuda.Stream() 替换"
+    category: "stream"
+    source_pattern: "torch.cuda.Stream"
+    target_api: "torch.npu.Stream"
+    confidence: "MEDIUM"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "基本兼容，但Stream优先级行为可能与CUDA不同"
+    requires_verification: true
+    verification_checklist:
+      - "验证多Stream并发场景是否正常工作"
+      - "检查同步点是否按预期执行"
+      - "确认Stream优先级设置是否生效"
+
+  - id: "STREAM_002"
+    name: "torch.cuda.stream() 上下文管理器替换"
+    category: "stream"
+    source_pattern: "torch.cuda.stream"
+    target_api: "torch.npu.stream"
+    confidence: "MEDIUM"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "基本兼容，但建议验证多Stream场景"
+    requires_verification: true
+    verification_checklist:
+      - "验证with语句内的操作是否在指定Stream执行"
+      - "检查Stream间的数据依赖是否正确处理"
+
+  - id: "STREAM_003"
+    name: "torch.cuda.synchronize() 替换"
+    category: "stream"
+    source_pattern: "torch.cuda.synchronize()"
+    target_api: "torch.npu.synchronize()"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "完全兼容"
+    requires_verification: false

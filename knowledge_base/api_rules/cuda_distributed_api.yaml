@@ -1,0 +1,88 @@
+# Ascend PyTorch API 迁移规则 - 分布式训练
+# 来源：昇腾官方文档 Ascend Extension for PyTorch 7.3.0
+# 更新时间：2026-03-20
+
+rules:
+  - id: "DIST_001"
+    name: "分布式初始化 - NCCL到HCCL"
+    category: "distributed"
+    source_pattern: "nccl"
+    target_api: "hccl"
+    confidence: "MEDIUM"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "昇腾使用HCCL替代NCCL，需要修改init_process_group的backend参数"
+    requires_verification: true
+    verification_checklist:
+      - "确认backend参数从'nccl'改为'hccl'"
+      - "验证多卡通信是否正常"
+      - "检查world_size/rank设置"
+
+  - id: "DIST_002"
+    name: "DistributedDataParallel"
+    category: "distributed"
+    source_pattern: "DistributedDataParallel"
+    target_api: "torch_npu.distributed.ParallelReduceDDP"
+    confidence: "MEDIUM"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "昇腾推荐使用ParallelReduceDDP进行优化，但DistributedDataParallel也可用"
+    requires_verification: true
+    verification_checklist:
+      - "验证梯度同步是否正确"
+      - "检查多卡训练性能"
+      - "确认BN同步行为"
+
+  - id: "DIST_003"
+    name: "集合通信 - AllReduce"
+    category: "distributed"
+    source_pattern: "torch.distributed.all_reduce"
+    target_api: "torch.distributed.all_reduce"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "API兼容，底层自动使用HCCL"
+    requires_verification: true
+    verification_checklist:
+      - "验证AllReduce结果正确性"
+
+  - id: "DIST_004"
+    name: "集合通信 - AllGather"
+    category: "distributed"
+    source_pattern: "torch.distributed.all_gather"
+    target_api: "torch.distributed.all_gather"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "API兼容"
+    requires_verification: true
+    verification_checklist:
+      - "验证AllGather结果正确性"
+
+  - id: "DIST_005"
+    name: "集合通信 - Broadcast"
+    category: "distributed"
+    source_pattern: "torch.distributed.broadcast"
+    target_api: "torch.distributed.broadcast"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "API兼容"
+    requires_verification: true
+    verification_checklist:
+      - "验证Broadcast结果正确性"

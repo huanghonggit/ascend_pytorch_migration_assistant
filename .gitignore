@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environment
+.venv/
+venv/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Streamlit
+.streamlit/
+.cache/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# API keys / secrets (never commit real keys)
+.env
+*.pem
+*.key
+
+# Project-specific (optional)
+cli_history/
+temp_*
+
+# Pip artifact (accidental)
+=*
+
+# PPTX files
+*.pptx
+
+# Debug/test scripts
+debug_llm.py
+test_llm_connection.py
+test_modules.py
+test_project.py
+run_venv.bat

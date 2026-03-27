@@ -1,0 +1,55 @@
+# Ascend PyTorch API 迁移规则 - AMP混合精度
+# 来源：昇腾官方文档 Ascend Extension for PyTorch 7.3.0
+# 更新时间：2026-03-20
+
+rules:
+  - id: "AMP_001"
+    name: "torch.cuda.amp.autocast 替换"
+    category: "amp"
+    source_pattern: "torch.cuda.amp.autocast"
+    target_api: "torch.npu.amp.autocast"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "完全兼容，支持自动混合精度计算"
+    requires_verification: true
+    verification_checklist:
+      - "验证loss scale行为是否正确"
+      - "检查混合精度训练精度是否达标"
+
+  - id: "AMP_002"
+    name: "torch.cuda.amp.GradScaler 替换"
+    category: "amp"
+    source_pattern: "torch.cuda.amp.GradScaler"
+    target_api: "torch.npu.amp.GradScaler"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "完全兼容，支持自动梯度缩放"
+    requires_verification: true
+    verification_checklist:
+      - "验证GradScaler的scale/update行为"
+      - "检查梯度是否正确缩放和更新"
+
+  - id: "AMP_003"
+    name: "autocast() 上下文管理器替换"
+    category: "amp"
+    source_pattern: "autocast\\("
+    target_api: "autocast("
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "使用torch.npu.amp.autocast替代torch.cuda.amp.autocast"
+    requires_verification: true
+    verification_checklist:
+      - "确认import语句已更新"
+      - "验证FP16/BF16混合精度是否正常工作"

@@ -1,0 +1,119 @@
+# Ascend PyTorch API 迁移规则 - 设备管理
+# 来源：昇腾官方文档 Ascend Extension for PyTorch 7.3.0
+# 更新时间：2026-03-20
+
+rules:
+  - id: "DEVICE_001"
+    name: "torch.cuda.is_available() 替换"
+    category: "device"
+    source_pattern: "torch.cuda.is_available()"
+    target_api: "torch.npu.is_available()"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "完全兼容，无行为差异"
+    requires_verification: false
+
+  - id: "DEVICE_002"
+    name: "torch.cuda.device_count() 替换"
+    category: "device"
+    source_pattern: "torch.cuda.device_count()"
+    target_api: "torch.npu.device_count()"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "完全兼容，返回NPU设备数量"
+    requires_verification: false
+
+  - id: "DEVICE_003"
+    name: "torch.cuda.current_device() 替换"
+    category: "device"
+    source_pattern: "torch.cuda.current_device()"
+    target_api: "torch.npu.current_device()"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "完全兼容"
+    requires_verification: false
+
+  - id: "DEVICE_004"
+    name: "torch.cuda.set_device() 替换"
+    category: "device"
+    source_pattern: "torch.cuda.set_device()"
+    target_api: "torch.npu.set_device()"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "完全兼容"
+    requires_verification: false
+
+  - id: "DEVICE_005"
+    name: "torch.cuda.device() 替换"
+    category: "device"
+    source_pattern: "torch.cuda.device()"
+    target_api: "torch.npu.device()"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "完全兼容"
+    requires_verification: false
+
+  - id: "DEVICE_006"
+    name: "torch.cuda.get_device_name() 替换"
+    category: "device"
+    source_pattern: "torch.cuda.get_device_name()"
+    target_api: "torch.npu.get_device_name()"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "完全兼容"
+    requires_verification: false
+
+  - id: "DEVICE_007"
+    name: ".cuda() 方法替换"
+    category: "device"
+    source_pattern: ".cuda"
+    target_api: ".npu"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "注意：如果使用字符串参数 'cuda'，需改为 'npu'"
+    requires_verification: true
+    verification_checklist:
+      - "检查所有 .to('cuda') 改为 .to('npu')"
+      - "检查 device='cuda' 参数改为 device='npu'"
+
+  - id: "DEVICE_008"
+    name: ".to('cuda') 替换为 .to('npu')"
+    category: "device"
+    source_pattern: "to('cuda')"
+    target_api: "to('npu')"
+    confidence: "HIGH"
+    source:
+      type: "official_docs"
+      url: "https://www.hiascend.com/document/detail/zh/Pytorch/730/apiguide/docs/zh/apiporting/npu_api_porting.html"
+      verified_date: "2026-03-20"
+      document_version: "7.3.0"
+    behavioral_notes: "字符串参数替换"
+    requires_verification: false
